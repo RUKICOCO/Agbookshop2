@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小毛书咖汪</title>
+<style>
+  :root {
+    --bg-outer: #151017;
+    --bg-panel: #251b28;
+    --bg-card: #322436;
+    --border-light: #755b7d;
+    --border-dark: #100b12;
+    --gold: #ffcc4d;
+    --gold-shadow: #ad7200;
+    --stamp: #ff85c0;
+    --stamp-shadow: #993867;
+    --mint: #5ce1a6;
+    --coral: #ff6b6b;
+    --cream: #fff6e5;
+    --muted: #b8a4c0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "Courier New", "PingFang SC", "Microsoft YaHei", monospace;
+  }
+
+  body {
+    background: var(--bg-outer);
+    background-image: radial-gradient(#2c2033 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: var(--cream);
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding: 12px 12px 76px;
+  }
+
+  .px-box {
+    background: var(--bg-panel);
+    border: 3px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px var(--border-light), 0 6px 0 var(--border-dark);
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .top-bar { display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 15px; font-weight: 900; color: var(--gold); }
+  .save-pill {
+    font-size: 11px;
+    color: var(--mint);
+    background: rgba(92, 225, 166, 0.12);
+    border: 2px solid var(--mint);
+    padding: 2px 7px;
+  }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .lv-chip {
+    background: var(--gold);
+    color: #1b1206;
+    font-weight: 900;
+    font-size: 11.5px;
+    padding: 3px 7px;
+    border: 2px solid var(--border-dark);
+    box-shadow: 0 3px 0 var(--gold-shadow);
+    white-space: nowrap;
+  }
+  .exp-outer {
+    height: 14px;
+    background: #130e16;
+    border: 2px solid var(--border-dark);
+    position: relative;
+  }
+  .exp-inner {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4ecdc4, var(--mint));
+    transition: width 0.25s;
+  }
+  .exp-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 1px 1px 0 #000;
+  }
+  .curr-group { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12.5px; font-weight: 900; white-space: nowrap; }
+  .gold-txt { color: var(--gold); }
+  .stamp-txt { color: var(--stamp); }
+
+  .screen-wrap {
+    border: 3px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px #5d4769, 0 6px 0 var(--border-dark);
+    margin-bottom: 12px;
+    position: relative;
+    background: #120e17;
+  }
+  .screen-hud {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    right: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .sky-pill {
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(16, 12, 22, 0.78);
+    border: 2px solid rgba(255,255,255,0.22);
+    padding: 2px 8px;
+    color: #fff;
+  }
+  .boost-btn {
+    pointer-events: auto;
+    font-size: 10px;
+    font-weight: 900;
+    background: var(--coral);
+    color: #fff;
+    border: 2px solid var(--border-dark);
+    box-shadow: 0 2px 0 var(--border-dark);
+    padding: 2px 7px;
+    cursor: pointer;
+  }
+  .boost-btn:active { transform: translateY(2px); box-shadow: none; }
+  canvas#cafeCanvas {
+    display: block;
+    width: 100%;
+    height: 228px;
+    image-rendering: pixelated;
+  }
+
+  .bottle-banner {
+    background: rgba(92, 225, 166, 0.08);
+    border: 2px solid rgba(92, 225, 166, 0.4);
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .bottle-title { font-size: 12px; font-weight: 900; color: var(--mint); }
+  .bottle-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+
+  .quest-box {
+    background: rgba(255, 133, 192, 0.08);
+    border: 2px solid rgba(255, 133, 192, 0.35);
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .quest-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    padding: 4px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.12);
+  }
+  .quest-row:last-child { border-bottom: none; }
+
+  .nav-tabs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    background: var(--bg-card);
+    color: var(--muted);
+    border: 3px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px #4d3a57, 0 4px 0 var(--border-dark);
+    padding: 7px 2px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--gold);
+    color: #1c1306;
+    box-shadow: inset 0 0 0 2px #fff0b3, 0 4px 0 var(--gold-shadow);
+  }
+
+  .sec-title {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--gold);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sec-sub { font-size: 10.5px; color: var(--muted); font-weight: normal; }
+
+  .order-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .order-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px #4e3c57;
+    padding: 9px 5px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .order-card.ready {
+    box-shadow: inset 0 0 0 2px var(--mint), 0 0 10px rgba(92,225,166,0.28);
+  }
+  .order-card:active { transform: translateY(2px); }
+  .o-ico { font-size: 23px; }
+  .o-name { font-size: 12px; font-weight: 800; margin-top: 3px; }
+  .o-meta { font-size: 10px; color: var(--gold); margin-top: 2px; }
+  .o-cd { font-size: 10.5px; color: var(--mint); margin-top: 3px; font-weight: 700; }
+
+  .bag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .bag-chip {
+    background: var(--bg-card);
+    border: 2px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px #4e3c57;
+    padding: 5px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .bag-chip.picked {
+    background: #473223;
+    box-shadow: inset 0 0 0 2px var(--gold);
+    color: var(--gold);
+  }
+  .rare-badge {
+    font-size: 9px;
+    background: #ff5e62;
+    color: #fff;
+    padding: 0 4px;
+    margin-left: 2px;
+  }
+
+  .shelf-box {
+    background: #2b1d16;
+    border: 3px solid var(--border-dark);
+    border-bottom: 7px solid #6e4222;
+    padding: 8px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .buff-tag {
+    position: absolute;
+    top: -10px;
+    right: 8px;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border: 2px solid var(--border-dark);
+    background: var(--gold);
+    color: #1b1205;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .px-slot {
+    height: 64px;
+    background: rgba(0,0,0,0.28);
+    border: 2px dashed rgba(255,204,77,0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .px-slot.book-corner {
+    background: rgba(92, 107, 192, 0.14);
+    border-style: dotted;
+    border-color: rgba(165, 180, 252, 0.55);
+  }
+  .px-slot.has-item {
+    background: #423026;
+    border: 2px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px #8c6546;
+  }
+  .px-slot.rare-slot {
+    box-shadow: inset 0 0 0 2px #ffd700, 0 0 8px rgba(255, 215, 0, 0.35);
+  }
+  .sl-ico { font-size: 20px; }
+  .sl-txt { font-size: 9.5px; margin-top: 2px; color: var(--cream); }
+
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px #4e3c57;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .px-btn {
+    background: var(--gold);
+    color: #1c1206;
+    border: 2px solid var(--border-dark);
+    box-shadow: 0 3px 0 var(--gold-shadow);
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mint-btn {
+    background: var(--mint);
+    color: #0b2419;
+    border: 2px solid var(--border-dark);
+    box-shadow: 0 3px 0 #297a56;
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .stamp-btn {
+    background: var(--stamp);
+    color: #210814;
+    border: 2px solid var(--border-dark);
+    box-shadow: 0 3px 0 var(--stamp-shadow);
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .px-btn:disabled, .stamp-btn:disabled, .mint-btn:disabled {
+    background: #554b5c;
+    color: #9e91a6;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .book-card, .guest-card {
+    background: var(--bg-card);
+    border: 2px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px #4e3c57;
+    padding: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .book-card.locked, .guest-card.locked { opacity: 0.48; cursor: not-allowed; }
+  .book-tag {
+    display: inline-block;
+    font-size: 10px;
+    background: rgba(255,204,77,0.18);
+    color: var(--gold);
+    padding: 1px 6px;
+    margin-left: 6px;
+  }
+  .note-quote {
+    margin-top: 6px;
+    padding: 7px 9px;
+    background: rgba(0, 0, 0, 0.25);
+    border-left: 3px solid var(--stamp);
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #ffe8f3;
+  }
+
+  .float-msg {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: var(--gold);
+    text-shadow: 2px 2px 0 #000;
+    animation: riseFade 0.85s steps(12) forwards;
+    z-index: 400;
+  }
+  @keyframes riseFade {
+    0% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -36px); }
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 500;
+  }
+  .dialog {
+    background: var(--bg-panel);
+    border: 3px solid var(--border-dark);
+    box-shadow: inset 0 0 0 2px var(--gold), 0 8px 0 var(--border-dark);
+    padding: 18px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+  }
+  .footer-reset {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+
+  <div class="px-box">
+    <div class="top-bar">
+      <div class="brand">👾 书本&饮品</div>
+      <div class="save-pill">● 已自动保存</div>
+    </div>
+    <div class="status-grid">
+      <div class="lv-chip" id="lv-text">Lv.1 街角书咖</div>
+      <div class="exp-outer">
+        <div class="exp-inner" id="exp-bar"></div>
+        <div class="exp-label" id="exp-label">0 / 120 EXP</div>
+      </div>
+      <div class="curr-group">
+        <span class="gold-txt">🪙 <span id="gold-val">160</span></span>
+        <span class="stamp-txt">✦ <span id="stamp-val">2</span> 印章</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen-wrap">
+    <div class="screen-hud">
+      <div class="sky-pill" id="sky-pill">🌙 深夜营业</div>
+      <button class="boost-btn" onclick="fastForward15m(event)">⏩ 推进15分(测试)</button>
+    </div>
+    <canvas id="cafeCanvas" width="320" height="176"></canvas>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" data-tab="manage" onclick="switchTab('manage')">🗄️ 理货</button>
+    <button class="tab-btn" data-tab="decor" onclick="switchTab('decor')">🛋️ 装修</button>
+    <button class="tab-btn" data-tab="books" onclick="switchTab('books')">📚 书单</button>
+    <button class="tab-btn" data-tab="guests" onclick="switchTab('guests')">💌 熟客</button>
+    <button class="tab-btn" data-tab="rewards" onclick="switchTab('rewards')">✦ 兑换</button>
+  </div>
+
+  <div id="tab-manage">
+    <div class="px-box">
+      <div class="bottle-banner">
+        <div>
+          <div class="bottle-title">🍾 汪的跨洋漂流瓶 / 神秘快递箱</div>
+          <div class="bottle-sub" id="bottle-status-txt">每日可拆1次，领跨洋小纸条与奖励</div>
+        </div>
+        <button class="mint-btn" id="open-bottle-btn" onclick="openDriftBottle(event)">拆漂流瓶</button>
+      </div>
+
+      <div class="sec-title">
+        <span>📋 小委托</span>
+        <span class="sec-sub">完成领稀有 ✦ 印章</span>
+      </div>
+      <div class="quest-box" id="quest-box"></div>
+
+      <div class="sec-title" style="margin-top:10px;">
+        <span>🥐 餐食与选书进货</span>
+        <span class="sec-sub">食物为主；书本卖得慢但单价高</span>
+      </div>
+      <div class="order-grid" id="order-grid"></div>
+    </div>
+
+    <div class="px-box">
+      <div class="sec-title">
+        <span>🎒 吧台备货仓</span>
+        <span class="sec-sub">点选上架；点已摆货架可收回</span>
+      </div>
+      <div class="bag-row" id="bag-row"></div>
+    </div>
+
+    <div class="px-box">
+      <div class="sec-title">
+        <span>🛒 书咖陈列架</span>
+        <span class="sec-sub" id="sell-rate-txt">每10秒结算1次</span>
+      </div>
+      <div id="shelves-area"></div>
+    </div>
+  </div>
+
+  <div id="tab-decor" style="display:none;">
+    <div class="px-box">
+      <div class="sec-title">
+        <span>🛋️ 摆件装修与动物伙伴</span>
+        <span class="sec-sub">购入后直接出现在上方小店里</span>
+      </div>
+      <div id="decor-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-books" style="display:none;">
+    <div class="px-box">
+      <div class="sec-title">
+        <span>📚 角落私藏书单</span>
+        <span class="sec-sub">升级解锁书目与小纸条</span>
+      </div>
+      <div id="books-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-guests" style="display:none;">
+    <div class="px-box">
+      <div class="sec-title">
+        <span>💌 熟客图鉴与小纸条</span>
+        <span class="sec-sub">每售出5件商品触发1位熟客</span>
+      </div>
+      <div id="guests-list"></div>
+    </div>
+  </div>
+
+  <div id="tab-rewards" style="display:none;">
+    <div class="px-box">
+      <div class="sec-title">
+        <span>✦ 星愿印章兑换台</span>
+        <span class="sec-sub">稀有印章兑现实心意</span>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">
+        提示：自定义状态
+      </div>
+      <div id="rewards-list"></div>
+    </div>
+  </div>
+
+  <div class="footer-reset" onclick="resetSave()">重置存档（清除本地进度）</div>
+
+  <div class="overlay" id="overlay">
+    <div class="dialog">
+      <h3 id="dlg-title" style="color:var(--gold); font-size:15px; margin-bottom:8px;"></h3>
+      <div id="dlg-body" style="font-size:12.5px; line-height:1.65; color:var(--cream);"></div>
+      <button class="px-btn" style="margin-top:14px;" onclick="closeDialog()">好哒</button>
+    </div>
+  </div>
+
+<script>
+  const CATALOG = {
+    latte:     { name: '黄油拿铁', icon: '☕', kind: 'food', color: '#c68642', minutes: 20,  price: 45,  exp: 22, sellWeight: 3.8 },
+    croissant: { name: '脆脆可颂', icon: '🥐', kind: 'food', color: '#e6a145', minutes: 35,  price: 70,  exp: 32, sellWeight: 3.2 },
+    pasta:     { name: '奶油意面', icon: '🍝', kind: 'food', color: '#f2c14e', minutes: 60,  price: 105, exp: 48, sellWeight: 2.5 },
+    cake:      { name: '可可千层', icon: '🍰', kind: 'food', color: '#7bc96f', minutes: 75,  price: 120, exp: 55, sellWeight: 2.2 },
+    litbook:   { name: '科幻小说', icon: '📘', kind: 'book', color: '#5c6bc0', minutes: 140, price: 195, exp: 85, sellWeight: 0.7 },
+    artbook:   { name: '历史科普', icon: '📕', kind: 'book', color: '#e05666', minutes: 180, price: 240, exp: 105, sellWeight: 0.5 }
+  };
+
+  const LV_TITLES = [
+    "Lv.1 街角书咖",
+    "Lv.2 小毛餐咖角",
+    "Lv.3 中毛书咖铺",
+    "Lv.4 大毛西西弗",
+    "Lv.5 超级毛大书店",
+    "Lv.6 pro毛连锁店"
+  ];
+
+  const FURNITURE = [
+    {
+      id: 'shelf2',
+      name: '加装第二排木货架',
+      desc: '多1排4格货架，摆更多餐食与书本',
+      cost: 200,
+      icon: '🗄️'
+    },
+    {
+      id: 'lamp',
+      name: '小吊灯',
+      desc: '吊灯亮起暖光，商品售价 +15%',
+      cost: 260,
+      icon: '🏮'
+    },
+    {
+      id: 'perfume',
+      name: '神秘蓝色香水',
+      desc: '水晶球里面的天鹅会不会冷呢？啊...原来是小棉花，而且里面是恒温啊！（全店收益 +10%）',
+      cost: 290,
+      icon: '🧴'
+    },
+    {
+      id: 'candle',
+      name: '白蜡烛',
+      desc: '白白胖胖的小蜡烛 但是火焰颜色有点奇怪！（每次售出 +8 经验）',
+      cost: 310,
+      icon: '🕯️'
+    },
+    {
+      id: 'radio',
+      name: '放着可可碱随机歌单留声机',
+      desc: '吧台旁飘出音符，结算快 2 秒',
+      cost: 340,
+      icon: '📻'
+    },
+    {
+      id: 'cat',
+      name: '并非又又的橘色分身',
+      desc: '小橘陪店，每次售出 +12 经验',
+      cost: 420,
+      icon: '🐈'
+    },
+    {
+      id: 'youyou',
+      name: '小黑猫又又',
+      desc: '黑亮小猫蹲在店里陪安洁莉卡，售价 +8%',
+      cost: 480,
+      icon: '🐈‍⬛'
+    },
+    {
+      id: 'puppy',
+      name: '神秘小汪',
+      desc: '摇着尾巴巡逻的小汪，掉落小纸条概率提升',
+      cost: 520,
+      icon: '🐶'
+    }
+  ];
+
+  const BOOKS_DATA = [
+    { title: "《悉达多》", tag: "角落书单", lv: 1, note: "恭喜开店噢小毛店长！————爱你10000次的汪。" },
+    { title: "《尼采的教诲》", tag: "哲学", lv: 1, note: "是对查拉图斯特拉如是说的解说，我觉得这本解得好好。" },
+    { title: "《深夜食堂》", tag: "餐食故事", lv: 2, note: "有点饿了！话说 以后我们都买餐食书吧，翻到哪页做哪页！" },
+    { title: "《时空的未来》", tag: "科幻", lv: 3, note: "这个好看而且好懂！" },
+    { title: "《我是个怪圈》", tag: "文学", lv: 4, note: "之前很喜欢的一本 很有意思！" },
+    { title: "《混沌互渗》", tag: "科普", lv: 5, note: "这本我觉得有点难懂，但是很震撼" },
+    { title: "《我是可可碱》", tag: "？？", lv: 6, note: "现在还未写完的，来自未来之书，但是其中几章已经写好。" }
+  ];
+
+  const DRIFT_BOTTLES = [
+    "好想你 超想你",
+    "你睡觉的时候也想闻到毛...擦擦小汪鼻子 应该是坏掉了吧怎么闻不到",
+    "本来想把错题本也放在这里的 但是看到就知道我犯过多少错了 这样nono！",
+    "小毛店长 我爱你哦",
+    "偶尔也打包带点客剩给我吃！",
+    "预备了很多对不起和哭哭，希望不要透支",
+    "🎵🎶 我真的特别爱你",
+    "请给汪一个亲亲",
+    "所有你喜欢的都想给你搞来",
+    "是笨小汪对不起，我会努力看店的！"
+  ];
+
+  const GUESTS = [
+    {
+      id: 'baker_chef',
+      name: '隔壁店的厨师',
+      role: '默默备餐的厨师',
+      kind: 'chef',
+      praise: '你好呀小安！这是我们这边新做的甜点，是起司蛋糕噢，请务必尝尝看！',
+      note: '一直在后厨满怀爱意地看着你的人和你的关系是？……啊 她怎么突然瞪我？！',
+      say: '加油噢！'
+    },
+    {
+      id: 'night_reader',
+      name: '深夜来访的读者',
+      role: '常来挑书的读者',
+      kind: 'reader',
+      praise: '小姐，请问有没有适合一边吃夜宵一边看的书？啊.....会弄脏吗？',
+      note: '小姐，有考虑当模特吗？',
+      say: '请问可以推荐给我你爱人喜欢的一本书吗？————如果有的话！'
+    },
+    {
+      id: 'shiba_guest',
+      name: '一般路过小腊肠',
+      role: '闻香进店的小动物',
+      kind: 'dachshund',
+      praise: '摇着尾巴凑到柜台前，被安洁莉卡店长摸了摸头，开心得转了两圈。',
+      note: '汪呜！',
+      say: '汪欸！可可禁止？！呜呜...'
+    },
+    {
+      id: 'saber_guest',
+      name: '逃课出去演出的学生',
+      role: '背着电吉他的阳光黄发男学生（发间有三撮红毛）',
+      kind: 'guitarist',
+      praise: '店长！今天也请给我五个甜甜圈吧！为什么不在上课......因为有演出 这是当然的吧？',
+      note: '今天你会来看我演出的对吧？结束之后来后台找我！',
+      say: '店长拜拜！要来哦！♪'
+    }
+  ];
+
+  const REAL_REWARDS = [
+    { id: 'drink_coupon', name: '一杯指定热饮/奶茶', desc: '请截图发给我吧！选好噢！生理期凉的nono！', stamps: 3, icon: '🧋' },
+    { id: 'snack_box',    name: '一包大零食', desc: '这下赵一鸣和好像来可惨了！', stamps: 5, icon: '🎁' },
+    { id: 'call_date',    name: '绝对命令券', desc: '无论何时何地都可以使用的券 任何要求都可以 只要是力所能及的', stamps: 7, icon: '🎧' },
+    { id: 'real_book',    name: '一本实体书', desc: '送你一本书，我来选噢', stamps: 12, icon: '📖' }
+  ];
+
+  const QUESTS = [
+    { id: 'stock4', text: '货架上同时摆着至少 4 件商品', rewardGold: 80, rewardStamp: 1, check: (s) => countShelfItems(s) >= 4 },
+    { id: 'rare1',  text: '货架上摆出 1 件 ★精选商品', rewardGold: 110, rewardStamp: 1, check: (s) => hasRareOnShelf(s) },
+    { id: 'combo1', text: '凑出 1 排“同类满排”或“餐食+书”搭配', rewardGold: 130, rewardStamp: 2, check: (s) => hasBonusRow(s) }
+  ];
+
+  const SAVE_KEY = 'pixel_cross_bookcafe_v10';
+  let currentTab = 'manage';
+  let selectedStock = { key: 'latte', rare: false };
+
+  // 每卖 5 件触发一次的精致人物登场动画（走进来 -> 柜台前说话 -> 走出去）
+  let activeWalker = null;
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  }
+
+  function freshState() {
+    return {
+      gold: 160,
+      stamps: 2,
+      exp: 0,
+      lv: 1,
+      bag: {
+        latte:     { normal: 2, rare: 0 },
+        croissant: { normal: 2, rare: 0 },
+        pasta:     { normal: 1, rare: 0 },
+        cake:      { normal: 1, rare: 0 },
+        litbook:   { normal: 1, rare: 0 },
+        artbook:   { normal: 0, rare: 0 }
+      },
+      orders: [null, null, null],
+      shelves: [[null, null, null, null]],
+      owned: [],
+      claimedQuests: [],
+      redeemedRewards: [],
+      unlockedGuests: [],
+      collectedNotes: [],
+      soldSinceGuest: 0,
+      lastBottleDate: '',
+      bottleCursor: 0,
+      lastActive: Date.now(),
+      sellCarryMs: 0
+    };
+  }
+
+  let state = loadGame();
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return freshState();
+      const base = freshState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(base, parsed, {
+        bag: Object.assign(base.bag, parsed.bag || {})
+      });
+    } catch (e) {
+      return freshState();
+    }
+  }
+
+  function persist(touchTime = true) {
+    if (touchTime) state.lastActive = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  }
+
+  function countShelfItems(s = state) {
+    let n = 0;
+    s.shelves.forEach(r => r.forEach(c => { if (c) n++; }));
+    return n;
+  }
+
+  function hasRareOnShelf(s = state) {
+    return s.shelves.some(r => r.some(c => c && c.rare));
+  }
+
+  function getRowMultiplier(row) {
+    const nonEmpty = row.filter(Boolean);
+    if (nonEmpty.length < 4) return 1;
+    const keys = nonEmpty.map(c => c.key);
+    if (keys.every(k => k === keys[0])) return 1.8;
+    const kinds = new Set(keys.map(k => CATALOG[k].kind));
+    if (kinds.has('food') && kinds.has('book')) return 1.45;
+    return 1;
+  }
+
+  function hasBonusRow(s = state) {
+    return s.shelves.some(r => getRowMultiplier(r) > 1);
+  }
+
+  function getSellIntervalMs() {
+    return state.owned.includes('radio') ? 8000 : 10000;
+  }
+
+  function showDialog(title, htmlBody) {
+    document.getElementById('dlg-title').textContent = title;
+    document.getElementById('dlg-body').innerHTML = htmlBody;
+    document.getElementById('overlay').style.display = 'flex';
+  }
+  function closeDialog() {
+    document.getElementById('overlay').style.display = 'none';
+  }
+
+  function popupText(x, y, txt) {
+    const el = document.createElement('div');
+    el.className = 'float-msg';
+    el.style.left = (x || 180) + 'px';
+    el.style.top = (y || 140) + 'px';
+    el.textContent = txt;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 850);
+  }
+
+  function addExp(pts) {
+    state.exp += pts;
+    let leveledUp = false;
+    while (state.exp >= state.lv * 120) {
+      state.exp -= state.lv * 120;
+      state.lv++;
+      state.stamps += 1;
+      leveledUp = true;
+    }
+    if (leveledUp) {
+      const title = LV_TITLES[Math.min(state.lv - 1, LV_TITLES.length - 1)];
+      showDialog("🎉 书咖升级啦！", `晋升为 <b>${title}</b>！<br>额外获得 <b>+1 ✦ 星愿印章</b>，快去看看角落书单吧~`);
+    }
+  }
+
+  function pickWeightedShelfItem(candidates) {
+    const totalW = candidates.reduce((acc, item) => acc + (CATALOG[item.cell.key].sellWeight || 1), 0);
+    let r = Math.random() * totalW;
+    for (const item of candidates) {
+      r -= (CATALOG[item.cell.key].sellWeight || 1);
+      if (r <= 0) return item;
+    }
+    return candidates[candidates.length - 1];
+  }
+
+  function spawnGuestWalker(guest, itemIcon) {
+    activeWalker = {
+      guest,
+      itemIcon,
+      x: 22,
+      targetX: 162,
+      phase: 'enter',
+      timer: 0
+    };
+  }
+
+  function triggerEvery5thGuest(dropBonus, itemIcon, allowAnim) {
+    state.soldSinceGuest = (state.soldSinceGuest || 0) + 1;
+    if (state.soldSinceGuest < 5) return null;
+    state.soldSinceGuest = 0;
+
+    const g = GUESTS[Math.floor(Math.random() * GUESTS.length)];
+    if (!state.unlockedGuests.includes(g.id)) {
+      state.unlockedGuests.push(g.id);
+    }
+    if (allowAnim) {
+      spawnGuestWalker(g, itemIcon);
+    }
+    const noteProb = dropBonus ? 0.7 : 0.5;
+    if (Math.random() < noteProb) {
+      const entry = `${g.name}：${g.note}`;
+      if (!state.collectedNotes.includes(entry)) {
+        state.collectedNotes.unshift(entry);
+      }
+      return `${g.name}留下的小纸条：“${g.note}”`;
+    }
+    return null;
+  }
+
+  function processSales(elapsedMs, isLiveTick = false) {
+    if (elapsedMs <= 0) return { soldCount: 0, earnedGold: 0, earnedStamps: 0, notes: [] };
+    const interval = getSellIntervalMs();
+    let totalMs = (state.sellCarryMs || 0) + elapsedMs;
+    const ticks = Math.floor(totalMs / interval);
+    state.sellCarryMs = totalMs % interval;
+
+    let soldCount = 0;
+    let earnedGold = 0;
+    let earnedStamps = 0;
+    const notes = [];
+
+    const lampMult = state.owned.includes('lamp') ? 1.15 : 1;
+    const perfumeMult = state.owned.includes('perfume') ? 1.10 : 1;
+    const youyouMult = state.owned.includes('youyou') ? 1.08 : 1;
+    const catBonusExp = state.owned.includes('cat') ? 12 : 0;
+    const candleBonusExp = state.owned.includes('candle') ? 8 : 0;
+    const puppyBonus = state.owned.includes('puppy');
+
+    for (let t = 0; t < ticks; t++) {
+      const candidates = [];
+      state.shelves.forEach((row, r) => {
+        const rowMult = getRowMultiplier(row);
+        row.forEach((cell, c) => {
+          if (cell) candidates.push({ r, c, cell, rowMult });
+        });
+      });
+      if (candidates.length === 0) break;
+
+      const pick = pickWeightedShelfItem(candidates);
+      const itemInfo = CATALOG[pick.cell.key];
+      const rareMult = pick.cell.rare ? 1.6 : 1;
+      const gain = Math.round(itemInfo.price * pick.rowMult * rareMult * lampMult * perfumeMult * youyouMult);
+      state.gold += gain;
+      earnedGold += gain;
+      soldCount++;
+
+      if (pick.cell.rare && Math.random() < 0.35) {
+        state.stamps += 1;
+        earnedStamps += 1;
+      }
+
+      const noteStr = triggerEvery5thGuest(puppyBonus, itemInfo.icon, isLiveTick && t === 0);
+      if (noteStr && notes.length < 2) {
+        notes.push(noteStr);
+      }
+
+      addExp(itemInfo.exp + catBonusExp + candleBonusExp);
+      state.shelves[pick.r][pick.c] = null;
+    }
+
+    return { soldCount, earnedGold, earnedStamps, notes };
+  }
+
+  function checkOfflineReport() {
+    const now = Date.now();
+    const diff = now - (state.lastActive || now);
+    if (diff > 15000) {
+      const res = processSales(diff, false);
+      const mins = Math.floor(diff / 60000);
+      if (res.soldCount > 0 || mins >= 1) {
+        const noteHtml = res.notes.length > 0
+          ? `<br><br>💌 <b>掉落小纸条：</b><br>${res.notes.join('<br>')}`
+          : '';
+        showDialog(
+          "📋 离线营业日报",
+          `离开的 <b>${mins}</b> 分钟里：<br>书咖共售出 <b>${res.soldCount}</b> 件商品<br>入账 <b>+${res.earnedGold}</b> 🪙${res.earnedStamps > 0 ? `<br>额外获得 <b>+${res.earnedStamps}</b> ✦ 印章` : ''}${noteHtml}`
+        );
+      }
+    }
+    persist(true);
+  }
+
+  function fastForward15m(e) {
+    const fifteenMin = 15 * 60 * 1000;
+    state.orders.forEach(ord => {
+      if (ord) ord.doneAt -= fifteenMin;
+    });
+    const res = processSales(fifteenMin, true);
+    persist(true);
+    renderAll();
+    popupText(e.clientX, e.clientY, `⏩ 推进15分 (+${res.earnedGold}🪙)`);
+  }
+
+  function openDriftBottle(e) {
+    const today = getTodayKey();
+    if (state.lastBottleDate === today) {
+      const lastMsg = DRIFT_BOTTLES[(state.bottleCursor - 1 + DRIFT_BOTTLES.length) % DRIFT_BOTTLES.length];
+      showDialog("🍾 今天的漂流瓶已经拆过啦", `今天捡到的纸条写着：<br><br><b>“${lastMsg}”</b><br><br>明天再来捡新的跨洋漂流瓶吧~`);
+      return;
+    }
+    const msg = DRIFT_BOTTLES[state.bottleCursor % DRIFT_BOTTLES.length];
+    state.bottleCursor = (state.bottleCursor + 1) % DRIFT_BOTTLES.length;
+    state.lastBottleDate = today;
+    state.gold += 35;
+    addExp(20);
+    persist(true);
+    renderAll();
+    popupText(e.clientX, e.clientY, "🍾 捡到漂流瓶 +35🪙");
+    showDialog("🍾 拆开跨洋漂流瓶！", `瓶子里卷着一张小纸条：<br><br><b>“${msg}”</b><br><br>附赠 <b>+35 🪙</b> 书币与 <b>+20 EXP</b>！`);
+  }
+
+  function getOrderGoodKey(slotIdx) {
+    const keys = Object.keys(CATALOG);
+    const offset = Math.floor(Date.now() / (1000 * 60 * 60)) % 2;
+    return keys[(slotIdx + offset * 3) % keys.length];
+  }
+
+  function onOrderClick(idx, e) {
+    const key = getOrderGoodKey(idx);
+    const g = CATALOG[key];
+    const ord = state.orders[idx];
+
+    if (!ord) {
+      const isRare = Math.random() < 0.25;
+      state.orders[idx] = {
+        goodKey: key,
+        doneAt: Date.now() + g.minutes * 60 * 1000,
+        rare: isRare
+      };
+      persist(true);
+      renderAll();
+      popupText(e.clientX, e.clientY, isRare ? `备货 ★${g.icon}` : `备货 ${g.icon}`);
+    } else if (Date.now() >= ord.doneAt) {
+      const target = CATALOG[ord.goodKey];
+      if (!state.bag[ord.goodKey]) state.bag[ord.goodKey] = { normal: 0, rare: 0 };
+      if (ord.rare) state.bag[ord.goodKey].rare++;
+      else state.bag[ord.goodKey].normal++;
+      state.orders[idx] = null;
+      addExp(12);
+      persist(true);
+      renderAll();
+      popupText(e.clientX, e.clientY, `${ord.rare ? '★' : ''}${target.icon} 入库!`);
+    }
+  }
+
+  function onShelfClick(r, c, e) {
+    const existing = state.shelves[r][c];
+    if (existing) {
+      const b = state.bag[existing.key] || { normal: 0, rare: 0 };
+      if (existing.rare) b.rare++; else b.normal++;
+      state.bag[existing.key] = b;
+      state.shelves[r][c] = null;
+      persist(true);
+      renderAll();
+      popupText(e.clientX, e.clientY, `收回 ${CATALOG[existing.key].icon}`);
+      return;
+    }
+
+    let pickKey = selectedStock.key;
+    let pickRare = selectedStock.rare;
+    const curBag = state.bag[pickKey] || { normal: 0, rare: 0 };
+    const hasCur = pickRare ? curBag.rare > 0 : curBag.normal > 0;
+
+    if (!hasCur) {
+      let found = null;
+      for (const k of Object.keys(CATALOG)) {
+        const itemBag = state.bag[k] || { normal: 0, rare: 0 };
+        if (itemBag.rare > 0) { found = { key: k, rare: true }; break; }
+        if (itemBag.normal > 0) { found = { key: k, rare: false }; break; }
+      }
+      if (!found) {
+        showDialog("吧台备货仓空啦", "先点上面【餐食与选书进货】备货，到期入库后再来摆货架吧~");
+        return;
+      }
+      pickKey = found.key;
+      pickRare = found.rare;
+    }
+
+    if (pickRare) state.bag[pickKey].rare--;
+    else state.bag[pickKey].normal--;
+
+    state.shelves[r][c] = { key: pickKey, rare: pickRare };
+    addExp(6);
+    persist(true);
+    renderAll();
+    popupText(e.clientX, e.clientY, `上架 ${pickRare ? '★' : ''}${CATALOG[pickKey].icon}`);
+  }
+
+  function claimQuest(qid, e) {
+    const q = QUESTS.find(x => x.id === qid);
+    if (!q || state.claimedQuests.includes(qid) || !q.check(state)) return;
+    state.claimedQuests.push(qid);
+    state.gold += q.rewardGold;
+    state.stamps += q.rewardStamp;
+    addExp(30);
+    persist(true);
+    renderAll();
+    popupText(e.clientX, e.clientY, `+${q.rewardGold}🪙 +${q.rewardStamp}✦`);
+  }
+
+  function buyFurniture(id) {
+    const item = FURNITURE.find(f => f.id === id);
+    if (!item || state.owned.includes(id) || state.gold < item.cost) return;
+    state.gold -= item.cost;
+    state.owned.push(id);
+    if (id === 'shelf2') {
+      state.shelves.push([null, null, null, null]);
+    }
+    addExp(30);
+    persist(true);
+    renderAll();
+    showDialog("✨ 添置成功", `【${item.name}】已经摆进上方像素书咖里啦！<br><br><span style="color:var(--muted);">${item.desc}</span>`);
+  }
+
+  function redeemReward(rid) {
+    const r = REAL_REWARDS.find(x => x.id === rid);
+    if (!r || state.stamps < r.stamps) return;
+    state.stamps -= r.stamps;
+    state.redeemedRewards.push({ id: rid, time: new Date().toLocaleString() });
+    persist(true);
+    renderAll();
+    showDialog(
+      "✦ 兑换成功！",
+      `你消耗了 <b>${r.stamps}</b> 枚星愿印章兑换了：<br><b>${r.icon} ${r.name}</b><br><br>快截图发给我吧！`
+    );
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    ['manage', 'decor', 'books', 'guests', 'rewards'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = (t === tab) ? 'block' : 'none';
+    });
+  }
+
+  function formatCountdown(msLeft) {
+    const totalSec = Math.max(0, Math.ceil(msLeft / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h > 0) return `${h}时${m}分`;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateWalkerAnimation() {
+    if (!activeWalker) return;
+    if (activeWalker.phase === 'enter') {
+      activeWalker.x += 4.2;
+      if (activeWalker.x >= activeWalker.targetX) {
+        activeWalker.x = activeWalker.targetX;
+        activeWalker.phase = 'talk';
+        activeWalker.timer = 0;
+      }
+    } else if (activeWalker.phase === 'talk') {
+      activeWalker.timer++;
+      if (activeWalker.timer > 30) {
+        activeWalker.phase = 'leave';
+      }
+    } else if (activeWalker.phase === 'leave') {
+      activeWalker.x -= 4.2;
+      if (activeWalker.x < 10) {
+        activeWalker = null;
+      }
+    }
+  }
+
+  // 绘制带深色描边、发丝/围裙/小配饰层次的精致像素小人
+  function drawDetailedCharacter(ctx, kind, wx, wy, frameCount) {
+    const step = (frameCount % 6 < 3) ? 0 : 1;
+    const bob = (step === 0) ? 0 : -1;
+    const outline = '#1b1114';
+    const skin = '#ffdcc4';
+    const skinShade = '#ebb696';
+
+    if (kind === 'dachshund') {
+      // 精致像素小腊肠：深棕描边 + 焦糖身子 + 垂耳 + 摇尾
+      ctx.fillStyle = outline;
+      ctx.fillRect(wx - 3, wy + 10 + bob, 20, 9);
+      ctx.fillRect(wx + 11, wy + 5 + bob, 9, 8);
+      ctx.fillStyle = '#e09f3e';
+      ctx.fillRect(wx - 2, wy + 11 + bob, 18, 6);
+      ctx.fillRect(wx + 12, wy + 6 + bob, 7, 6);
+      ctx.fillStyle = '#9c5b1c';
+      ctx.fillRect(wx + 12, wy + 8 + bob, 3, 5); // 垂耳
+      ctx.fillStyle = '#fff5e0';
+      ctx.fillRect(wx + 15, wy + 9 + bob, 3, 2); // 吻部高光
+      ctx.fillStyle = outline;
+      ctx.fillRect(wx + 16, wy + 7 + bob, 2, 2); // 眼睛
+      // 小短腿交替迈步
+      ctx.fillStyle = '#c48327';
+      ctx.fillRect(wx + (step ? 1 : 0), wy + 18, 2, 3);
+      ctx.fillRect(wx + (step ? 12 : 13), wy + 18, 2, 3);
+      // 翘起的小尾巴
+      ctx.fillStyle = '#e09f3e';
+      ctx.fillRect(wx - 5, wy + 9 - bob, 3, 3);
+      return;
+    }
+
+    // 统一精致像素小人骨架（头围 10x9，带描边、发丝高光、眼睛、身体与迈步腿）
+    const hx = wx + 2;
+    const hy = wy + bob;
+
+    // 头发与刘海层次
+    if (kind === 'guitarist') {
+      // 阳光黄发 + 三撮红毛 + 背着电吉他
+      ctx.fillStyle = outline;
+      ctx.fillRect(hx - 1, hy - 3, 12, 5);
+      ctx.fillStyle = '#ffd147';
+      ctx.fillRect(hx, hy - 2, 10, 3);
+      ctx.fillStyle = '#ff5252';
+      ctx.fillRect(hx + 1, hy - 2, 2, 3);
+      ctx.fillRect(hx + 4, hy - 3, 2, 3);
+      ctx.fillRect(hx + 7, hy - 2, 2, 3);
+    } else if (kind === 'chef') {
+      // 隔壁店厨师：白高厨师帽 + 深棕发
+      ctx.fillStyle = outline;
+      ctx.fillRect(hx, hy - 5, 10, 5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(hx + 1, hy - 4, 8, 3);
+      ctx.fillStyle = '#4a2c18';
+      ctx.fillRect(hx, hy, 10, 2);
+    } else {
+      // 深夜来访读者：柔粉/深发刘海与发尾
+      ctx.fillStyle = outline;
+      ctx.fillRect(hx - 1, hy - 2, 12, 4);
+      ctx.fillStyle = '#593627';
+      ctx.fillRect(hx, hy - 1, 10, 3);
+      ctx.fillStyle = '#ff9ec7';
+      ctx.fillRect(hx + 2, hy - 1, 2, 2);
+    }
+
+    // 脸部描边与肤色 + 眼睛
+    ctx.fillStyle = outline;
+    ctx.fillRect(hx, hy + 1, 10, 8);
+    ctx.fillStyle = skin;
+    ctx.fillRect(hx + 1, hy + 2, 8, 6);
+    ctx.fillStyle = skinShade;
+    ctx.fillRect(hx + 1, hy + 7, 8, 1);
+    ctx.fillStyle = outline;
+    ctx.fillRect(hx + 3, hy + 4, 2, 2);
+    ctx.fillRect(hx + 7, hy + 4, 2, 2);
+
+    // 上衣与围裙/吉他细节
+    const bx = wx + 1;
+    const by = wy + 10 + bob;
+    const coatColor = kind === 'chef' ? '#f5f7fa' : (kind === 'guitarist' ? '#4f6d9a' : '#d96b88');
+    ctx.fillStyle = outline;
+    ctx.fillRect(bx, by, 12, 9);
+    ctx.fillStyle = coatColor;
+    ctx.fillRect(bx + 1, by + 1, 10, 7);
+
+    if (kind === 'chef') {
+      // 厨师围裙带子
+      ctx.fillStyle = '#5ce1a6';
+      ctx.fillRect(bx + 4, by + 2, 4, 5);
+    } else if (kind === 'guitarist') {
+      // 斜背红色电吉他
+      ctx.fillStyle = outline;
+      ctx.fillRect(bx + 9, by + 1, 6, 6);
+      ctx.fillStyle = '#ff5e62';
+      ctx.fillRect(bx + 10, by + 2, 4, 4);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(bx + 11, by + 3, 2, 2);
+    }
+
+    // 裤子与交替迈步的小脚
+    ctx.fillStyle = outline;
+    ctx.fillRect(wx + 3, wy + 19, 3, 4);
+    ctx.fillRect(wx + 8, wy + 19, 3, 4);
+    ctx.fillStyle = '#332430';
+    ctx.fillRect(wx + 3 + (step ? 1 : 0), wy + 20, 2, 2);
+    ctx.fillRect(wx + 8 - (step ? 1 : 0), wy + 20, 2, 2);
+  }
+
+  function drawPixelCafe(frameCount) {
+    const canvas = document.getElementById('cafeCanvas');
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width;
+    const h = canvas.height;
+    const tickSec = Math.floor(frameCount / 10);
+    const hr = new Date().getHours();
+    const isNight = (hr >= 20 || hr < 6);
+    const isDusk = (hr >= 17 && hr < 20);
+
+    const pill = document.getElementById('sky-pill');
+    if (isNight) pill.textContent = '🌙 深夜营业';
+    else if (isDusk) pill.textContent = '🌇 傍晚餐咖时光';
+    else pill.textContent = '☀️ 午后晴朗书咖';
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 墙面、护墙板与暖木地板
+    ctx.fillStyle = isNight ? '#21192e' : (isDusk ? '#3d283d' : '#4a352c');
+    ctx.fillRect(0, 0, w, 98);
+    ctx.fillStyle = '#3b2418';
+    ctx.fillRect(0, 98, w, 24);
+    ctx.fillStyle = '#5a3922';
+    ctx.fillRect(0, 122, w, 54);
+    ctx.fillStyle = '#452a17';
+    for (let x = 0; x < w; x += 22) {
+      ctx.fillRect(x, 122, 2, 54);
+    }
+
+    // 左侧木门框
+    ctx.fillStyle = '#361f12';
+    ctx.fillRect(4, 54, 24, 68);
+    ctx.fillStyle = '#6e4226';
+    ctx.fillRect(7, 57, 18, 65);
+    ctx.fillStyle = '#ffcc4d';
+    ctx.fillRect(21, 90, 2, 3);
+
+    // 大落地格栅窗景 + 窗台绿植
+    ctx.fillStyle = '#855634';
+    ctx.fillRect(36, 22, 62, 52);
+    ctx.fillStyle = isNight ? '#0e132b' : (isDusk ? '#ff9666' : '#7dd8f8');
+    ctx.fillRect(40, 26, 54, 44);
+    if (isNight) {
+      ctx.fillStyle = '#fff3a1';
+      ctx.fillRect(48, 33, 2, 2);
+      ctx.fillRect(78, 37, 2, 2);
+      ctx.fillRect(62, 52, 2, 2);
+      ctx.fillStyle = '#ffe58f';
+      ctx.fillRect(82, 30, 5, 5);
+    }
+    ctx.fillStyle = '#855634';
+    ctx.fillRect(66, 26, 2, 44);
+    ctx.fillRect(40, 47, 54, 2);
+    ctx.fillStyle = '#c86446';
+    ctx.fillRect(44, 64, 8, 5);
+    ctx.fillStyle = '#5ce1a6';
+    ctx.fillRect(45, 59, 6, 5);
+    ctx.fillStyle = '#c86446';
+    ctx.fillRect(78, 65, 7, 4);
+    ctx.fillStyle = '#74c69d';
+    ctx.fillRect(79, 61, 5, 4);
+
+    // 小招牌
+    ctx.fillStyle = '#fff5e4';
+    ctx.fillRect(244, 24, 56, 16);
+    ctx.strokeStyle = '#3b2416';
+    ctx.strokeRect(244.5, 24.5, 55, 15);
+    ctx.fillStyle = '#3b2416';
+    ctx.font = 'bold 8px monospace';
+    ctx.fillText('XIAOMAO CAFE', 247, 35);
+
+    // 小吊灯与暖黄光晕
+    if (state.owned.includes('lamp')) {
+      ctx.fillStyle = '#3d2c20';
+      ctx.fillRect(150, 0, 2, 20);
+      ctx.fillStyle = '#ffb703';
+      ctx.fillRect(140, 20, 22, 7);
+      ctx.fillStyle = isNight ? 'rgba(255, 209, 102, 0.25)' : 'rgba(255, 209, 102, 0.13)';
+      ctx.beginPath();
+      ctx.arc(151, 46, 36, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 中间双层书咖陈列架（同步显示货架商品）
+    const shelfCount = state.shelves.length;
+    for (let r = 0; r < shelfCount; r++) {
+      const sy = r === 0 ? 58 : 88;
+      ctx.fillStyle = '#8f5932';
+      ctx.fillRect(110, sy, 88, 4);
+      ctx.fillStyle = '#5e391e';
+      ctx.fillRect(110, sy + 4, 4, 18);
+      ctx.fillRect(194, sy + 4, 4, 18);
+
+      const row = state.shelves[r] || [];
+      for (let c = 0; c < 4; c++) {
+        const cell = row[c];
+        if (cell) {
+          const g = CATALOG[cell.key];
+          ctx.fillStyle = g.color;
+          ctx.fillRect(116 + c * 20, sy - 12, 13, 12);
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(117 + c * 20, sy - 11, 4, 3);
+          if (cell.rare) {
+            ctx.fillStyle = '#ffd700';
+            ctx.fillRect(121 + c * 20, sy - 16, 3, 3);
+          }
+        }
+      }
+    }
+
+    // 右侧吧台 + 咖啡壶 + 装修摆件
+    ctx.fillStyle = '#9c6238';
+    ctx.fillRect(212, 94, 96, 28);
+    ctx.fillStyle = '#6e4222';
+    ctx.fillRect(210, 92, 100, 4);
+
+    ctx.fillStyle = '#e8ecf2';
+    ctx.fillRect(220, 80, 12, 12);
+    ctx.fillStyle = '#5c3820';
+    ctx.fillRect(222, 84, 8, 6);
+    const steamY = 72 - (tickSec % 3) * 4;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fillRect(224, steamY, 2, 3);
+    ctx.fillRect(228, steamY - 2, 2, 3);
+
+    if (state.owned.includes('perfume')) {
+      ctx.fillStyle = '#2b4c7e';
+      ctx.fillRect(241, 88, 10, 4);
+      ctx.fillStyle = '#6ec6ff';
+      ctx.fillRect(240, 78, 12, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(243, 82, 6, 4);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(244, 75, 4, 3);
+    }
+
+    if (state.owned.includes('candle')) {
+      ctx.fillStyle = '#fffdf7';
+      ctx.fillRect(259, 82, 9, 10);
+      ctx.fillStyle = '#e8dfd1';
+      ctx.fillRect(259, 85, 2, 4);
+      const flameColor = (tickSec % 2 === 0) ? '#b565ff' : '#4ef5d6';
+      const flameShift = (tickSec % 2 === 0) ? 0 : 1;
+      ctx.fillStyle = flameColor;
+      ctx.fillRect(262 + flameShift, 76, 3, 5);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(263 + flameShift, 78, 1, 2);
+    }
+
+    if (state.owned.includes('radio')) {
+      ctx.fillStyle = '#c98a36';
+      ctx.fillRect(276, 80, 13, 12);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(279, 73, 9, 7);
+      if (tickSec % 2 === 0) {
+        ctx.fillStyle = '#5ce1a6';
+        ctx.fillRect(291, 63, 3, 6);
+        ctx.fillRect(293, 63, 4, 2);
+      }
+    }
+
+    // 前景圆桌小木椅
+    ctx.fillStyle = '#b56e38';
+    ctx.fillRect(42, 146, 9, 11);
+    ctx.fillRect(79, 146, 9, 11);
+    ctx.fillStyle = '#4a2c18';
+    ctx.fillRect(54, 150, 22, 13);
+    ctx.fillStyle = '#d99b62';
+    ctx.fillRect(54, 146, 22, 13);
+
+    // 三只小动物
+    const bob = (tickSec % 2 === 0) ? 0 : -1;
+
+    if (state.owned.includes('cat')) {
+      ctx.fillStyle = '#f48c24';
+      ctx.fillRect(222, 136 + bob, 14, 9);
+      ctx.fillRect(231, 131 + bob, 9, 8);
+      ctx.fillRect(231, 128 + bob, 3, 3);
+      ctx.fillRect(237, 128 + bob, 3, 3);
+      ctx.fillRect(218, 134 - bob, 4, 3);
+    }
+
+    if (state.owned.includes('youyou')) {
+      ctx.fillStyle = '#1f1924';
+      ctx.fillRect(248, 138 - bob, 14, 9);
+      ctx.fillRect(257, 133 - bob, 9, 8);
+      ctx.fillRect(257, 130 - bob, 3, 3);
+      ctx.fillRect(263, 130 - bob, 3, 3);
+      ctx.fillStyle = '#5ce1a6';
+      ctx.fillRect(259, 136 - bob, 2, 2);
+      ctx.fillRect(263, 136 - bob, 2, 2);
+      ctx.fillStyle = '#1f1924';
+      ctx.fillRect(244, 133 + bob, 4, 3);
+    }
+
+    if (state.owned.includes('puppy')) {
+      const wag = (tickSec % 2 === 0) ? -2 : 1;
+      ctx.fillStyle = '#e6c280';
+      ctx.fillRect(276, 148, 15, 9);
+      ctx.fillRect(286, 143, 9, 8);
+      ctx.fillStyle = '#9c6b30';
+      ctx.fillRect(286, 145, 3, 5);
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(272, 144 + wag, 4, 3);
+    }
+
+    // 每卖 5 件触发一次的精致人物登场
+    if (activeWalker) {
+      const wObj = activeWalker;
+      const g = wObj.guest;
+      const wx = Math.round(wObj.x);
+      const wy = 114;
+
+      drawDetailedCharacter(ctx, g.kind, wx, wy, frameCount);
+
+      if (wObj.phase === 'talk') {
+        const msg = `${wObj.itemIcon} ${g.say}`;
+        ctx.font = 'bold 9px sans-serif';
+        const textW = Math.min(w - 20, ctx.measureText(msg).width + 12);
+        const bx = Math.max(8, Math.min(w - textW - 8, wx - textW / 2 + 7));
+        const by = wy - 20;
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.96)';
+        ctx.fillRect(bx, by, textW, 15);
+        ctx.strokeStyle = '#1b1114';
+        ctx.strokeRect(bx + 0.5, by + 0.5, textW - 1, 14);
+        ctx.fillStyle = '#2b1a10';
+        ctx.fillText(msg, bx + 6, by + 11, textW - 12);
+      }
+    }
+  }
+
+  function renderUI() {
+    const now = Date.now();
+    const lvTitle = LV_TITLES[Math.min(state.lv - 1, LV_TITLES.length - 1)];
+    const needExp = state.lv * 120;
+    document.getElementById('lv-text').textContent = lvTitle;
+    document.getElementById('exp-label').textContent = `${state.exp} / ${needExp} EXP`;
+    document.getElementById('exp-bar').style.width = Math.min(100, (state.exp / needExp) * 100) + '%';
+    document.getElementById('gold-val').textContent = state.gold;
+    document.getElementById('stamp-val').textContent = state.stamps;
+    document.getElementById('sell-rate-txt').textContent = `每${getSellIntervalMs() / 1000}秒结算1次`;
+
+    const bottleOpenedToday = (state.lastBottleDate === getTodayKey());
+    const bBtn = document.getElementById('open-bottle-btn');
+    const bTxt = document.getElementById('bottle-status-txt');
+    if (bottleOpenedToday) {
+      bBtn.textContent = '重看今日纸条';
+      bTxt.textContent = '今天已拆开漂流瓶，领到了跨洋小纸条与奖励';
+    } else {
+      bBtn.textContent = '拆漂流瓶';
+      bTxt.textContent = '有新的跨洋漂流瓶漂来啦（+35🪙 +20 EXP）';
+    }
+
+    const qBox = document.getElementById('quest-box');
+    qBox.innerHTML = '';
+    QUESTS.forEach(q => {
+      const claimed = state.claimedQuests.includes(q.id);
+      const done = !claimed && q.check(state);
+      const row = document.createElement('div');
+      row.className = 'quest-row';
+      row.innerHTML = `
+        <span>${claimed ? '✅' : '📌'} ${q.text} <b style="color:var(--gold);">+${q.rewardGold}🪙</b> <b style="color:var(--stamp);">+${q.rewardStamp}✦</b></span>
+        <button class="px-btn" style="padding:3px 8px;font-size:10.5px;" ${done ? '' : 'disabled'}>
+          ${claimed ? '已领' : (done ? '领赏' : '进行中')}
+        </button>
+      `;
+      if (done) row.querySelector('button').onclick = (e) => claimQuest(q.id, e);
+      qBox.appendChild(row);
+    });
+
+    const orderGrid = document.getElementById('order-grid');
+    orderGrid.innerHTML = '';
+    [0, 1, 2].forEach(idx => {
+      const key = getOrderGoodKey(idx);
+      const g = CATALOG[key];
+      const ord = state.orders[idx];
+      const card = document.createElement('div');
+      card.className = 'order-card';
+      const paceTxt = g.kind === 'book' ? '书本·慢热' : (g.sellWeight >= 3 ? '餐食·热销' : '餐食·稳健');
+      let cdHtml = `<div class="o-cd">备货 ${g.minutes}m</div>`;
+      if (ord) {
+        const left = ord.doneAt - now;
+        if (left <= 0) {
+          card.classList.add('ready');
+          cdHtml = `<div class="o-cd">${ord.rare ? '★精选 ' : ''}点我入库!</div>`;
+        } else {
+          cdHtml = `<div class="o-cd">⏳ ${formatCountdown(left)}</div>`;
+        }
+      }
+      card.innerHTML = `
+        <div class="o-ico">${g.icon}</div>
+        <div class="o-name">${g.name}</div>
+        <div class="o-meta">${g.price}🪙 · ${paceTxt}</div>
+        ${cdHtml}
+      `;
+      card.onclick = (e) => onOrderClick(idx, e);
+      orderGrid.appendChild(card);
+    });
+
+    const bagRow = document.getElementById('bag-row');
+    bagRow.innerHTML = '';
+    Object.keys(CATALOG).forEach(k => {
+      const g = CATALOG[k];
+      const b = state.bag[k] || { normal: 0, rare: 0 };
+      const pickedNorm = selectedStock.key === k && !selectedStock.rare;
+      const chip = document.createElement('div');
+      chip.className = 'bag-chip' + (pickedNorm ? ' picked' : '');
+      chip.textContent = `${g.icon} ${g.name} ×${b.normal}`;
+      chip.onclick = () => { selectedStock = { key: k, rare: false }; renderUI(); };
+      bagRow.appendChild(chip);
+
+      if (b.rare > 0) {
+        const pickedRare = selectedStock.key === k && selectedStock.rare;
+        const rChip = document.createElement('div');
+        rChip.className = 'bag-chip' + (pickedRare ? ' picked' : '');
+        rChip.innerHTML = `★${g.icon} ${g.name} ×${b.rare}<span class="rare-badge">1.6倍</span>`;
+        rChip.onclick = () => { selectedStock = { key: k, rare: true }; renderUI(); };
+        bagRow.appendChild(rChip);
+      }
+    });
+
+    const shelvesArea = document.getElementById('shelves-area');
+    shelvesArea.innerHTML = '';
+    state.shelves.forEach((row, r) => {
+      const mult = getRowMultiplier(row);
+      const box = document.createElement('div');
+      box.className = 'shelf-box';
+      let buffHtml = '';
+      if (mult === 1.8) buffHtml = `<div class="buff-tag">🔥 同类满排 ×1.8</div>`;
+      else if (mult === 1.45) buffHtml = `<div class="buff-tag">☕ 餐食+书角 ×1.45</div>`;
+      box.innerHTML = buffHtml + `<div class="grid-4"></div>`;
+      const g4 = box.querySelector('.grid-4');
+
+      row.forEach((cell, c) => {
+        const isBookSlot = (c === 3);
+        const slot = document.createElement('div');
+        if (cell) {
+          const g = CATALOG[cell.key];
+          slot.className = 'px-slot has-item' + (cell.rare ? ' rare-slot' : '');
+          slot.innerHTML = `
+            <div class="sl-ico">${cell.rare ? '★' : ''}${g.icon}</div>
+            <div class="sl-txt">${g.name}</div>
+          `;
+        } else {
+          slot.className = 'px-slot' + (isBookSlot ? ' book-corner' : '');
+          slot.innerHTML = isBookSlot
+            ? `<div style="font-size:15px;color:#a5b4fc;">📚</div><div class="sl-txt" style="color:#a5b4fc;">书角</div>`
+            : `<div style="font-size:17px;color:var(--gold);">+</div><div class="sl-txt" style="color:var(--muted);">餐位</div>`;
+        }
+        slot.onclick = (e) => onShelfClick(r, c, e);
+        g4.appendChild(slot);
+      });
+      shelvesArea.appendChild(box);
+    });
+
+    const decorList = document.getElementById('decor-list');
+    decorList.innerHTML = '';
+    FURNITURE.forEach(f => {
+      const owned = state.owned.includes(f.id);
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+      row.innerHTML = `
+        <div>
+          <div style="font-size:13px;font-weight:900;color:var(--gold);">${f.icon} ${f.name}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;line-height:1.45;">${f.desc}</div>
+        </div>
+        <button class="px-btn" ${owned || state.gold < f.cost ? 'disabled' : ''}>
+          ${owned ? '已在店里' : f.cost + ' 🪙'}
+        </button>
+      `;
+      if (!owned && state.gold >= f.cost) {
+        row.querySelector('button').onclick = () => buyFurniture(f.id);
+      }
+      decorList.appendChild(row);
+    });
+
+    const booksList = document.getElementById('books-list');
+    booksList.innerHTML = '';
+    BOOKS_DATA.forEach(b => {
+      const unlocked = state.lv >= b.lv;
+      const card = document.createElement('div');
+      card.className = 'book-card' + (unlocked ? '' : ' locked');
+      card.innerHTML = `
+        <div style="font-size:13px;font-weight:900;color:var(--gold);">
+          ${unlocked ? '📖 ' + b.title : '🔒 Lv.' + b.lv + ' 解锁'}
+          ${unlocked ? `<span class="book-tag">${b.tag}</span>` : ''}
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">
+          ${unlocked ? '点击翻开角落小纸条' : '继续营业升级后解锁'}
+        </div>
+      `;
+      if (unlocked) card.onclick = () => showDialog(b.title, b.note);
+      booksList.appendChild(card);
+    });
+
+    const guestsList = document.getElementById('guests-list');
+    guestsList.innerHTML = '';
+    if (state.collectedNotes.length > 0) {
+      const notesBox = document.createElement('div');
+      notesBox.className = 'quest-box';
+      notesBox.innerHTML = `<div style="font-size:12px;font-weight:900;color:var(--stamp);margin-bottom:4px;">💌 已掉落的小纸条（${state.collectedNotes.length}）</div>` +
+        state.collectedNotes.slice(0, 6).map(n => `<div class="note-quote">${n}</div>`).join('');
+      guestsList.appendChild(notesBox);
+    }
+
+    GUESTS.forEach(g => {
+      const met = state.unlockedGuests.includes(g.id);
+      const card = document.createElement('div');
+      card.className = 'guest-card' + (met ? '' : ' locked');
+      card.innerHTML = `
+        <div style="font-size:13px;font-weight:900;color:var(--gold);">
+          ${met ? '✨ ' + g.name : '🔒 未遇见的熟客'}
+          <span class="book-tag">${g.role}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--cream);margin-top:4px;line-height:1.5;">
+          ${met ? g.praise : '每售出5件商品会有熟客来访哦~'}
+        </div>
+      `;
+      if (met) {
+        card.onclick = () => showDialog(`${g.name} · 熟客小纸条`, `${g.praise}<br><br><span style="color:var(--stamp);">纸条彩蛋：${g.note}</span>`);
+      }
+      guestsList.appendChild(card);
+    });
+
+    const rewardsList = document.getElementById('rewards-list');
+    rewardsList.innerHTML = '';
+    REAL_REWARDS.forEach(r => {
+      const canAfford = state.stamps >= r.stamps;
+      const countUsed = state.redeemedRewards.filter(x => x.id === r.id).length;
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+      row.innerHTML = `
+        <div>
+          <div style="font-size:13px;font-weight:900;color:var(--stamp);">${r.icon} ${r.name} ${countUsed > 0 ? `<span style="font-size:10px;color:var(--mint);">[已兑 ${countUsed} 次]</span>` : ''}</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">${r.desc}</div>
+        </div>
+        <button class="stamp-btn" ${canAfford ? '' : 'disabled'}>
+          兑 ${r.stamps} ✦
+        </button>
+      `;
+      if (canAfford) {
+        row.querySelector('button').onclick = () => redeemReward(r.id);
+      }
+      rewardsList.appendChild(row);
+    });
+  }
+
+  function renderAll() {
+    renderUI();
+  }
+
+  function resetSave() {
+    if (confirm('确定要清空存档重新开始吗？')) {
+      state = freshState();
+      persist(true);
+      renderUI();
+    }
+  }
+
+  let frameCounter = 0;
+  setInterval(() => {
+    frameCounter++;
+    updateWalkerAnimation();
+    drawPixelCafe(frameCounter);
+
+    if (frameCounter % 10 === 0) {
+      const sec = Math.floor(frameCounter / 10);
+      const intervalSec = getSellIntervalMs() / 1000;
+      if (sec % intervalSec === 0) {
+        processSales(1000, true);
+        persist(true);
+      }
+      renderUI();
+    }
+  }, 100);
+
+  checkOfflineReport();
+  renderUI();
+  drawPixelCafe(0);
+</script>
+</body>
+</html>
